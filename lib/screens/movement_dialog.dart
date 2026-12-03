@@ -21,7 +21,7 @@ class _MovementDialogState extends State<MovementDialog> {
   }
   @override Widget build(BuildContext context){final p=widget.product; final n=parseQuantity(amount.text);final next=n==null?null:p.stock+(widget.incoming?n:-n);
     return PopScope(canPop:!saving,child:AlertDialog(title:Text(widget.incoming?'Registrar entrada':'Registrar salida'),content:Column(mainAxisSize:MainAxisSize.min,crossAxisAlignment:CrossAxisAlignment.start,children:[
-      Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:18)),const SizedBox(height:4),Text('Disponible: ${quantity(p.stock)} ${p.unit}'),const SizedBox(height:16),
+      Text(p.name,style:const TextStyle(fontWeight:FontWeight.bold,fontSize:18)),const SizedBox(height:4),Text(p.supplier),Text('Disponible: ${quantity(p.stock)} ${p.unit}'),const SizedBox(height:16),
       TextField(controller:amount,enabled:!saving,autofocus:true,keyboardType:const TextInputType.numberWithOptions(decimal:true),onChanged:(_)=>setState(()=>error=null),onSubmitted:(_)=>save(),decoration:InputDecoration(labelText:'Cantidad',suffixText:p.unit,errorText:error,errorMaxLines:3)),
       if(next!=null&&next>=0)...[const SizedBox(height:12),Text('Stock resultante: ${quantity(next)} ${p.unit}')],
     ]),actions:[TextButton(onPressed:saving?null:()=>Navigator.pop(context),child:const Text('Cancelar')),FilledButton(onPressed:saving?null:save,child:Text(saving?'Guardando…':'Confirmar'))]));

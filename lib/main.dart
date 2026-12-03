@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'screens/login.dart';
 import 'screens/home.dart';
+import 'screens/welcome.dart';
 
 void main() { WidgetsFlutterBinding.ensureInitialized(); runApp(const InventoryApp()); }
 
@@ -10,6 +11,7 @@ class InventoryApp extends StatefulWidget {
 }
 class _InventoryAppState extends State<InventoryApp> {
   bool allowed = false;
+  bool showWelcome = false;
   @override Widget build(BuildContext context) => MaterialApp(
     debugShowCheckedModeBanner:false,
     title:'Mi Stock',
@@ -21,6 +23,13 @@ class _InventoryAppState extends State<InventoryApp> {
       filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(minimumSize:const Size(0,52),backgroundColor:const Color(0xffb91c28),foregroundColor:Colors.white,shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14)))),
       outlinedButtonTheme:OutlinedButtonThemeData(style:OutlinedButton.styleFrom(minimumSize:const Size(0,50),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(14)))),
     ),
-    home: allowed ? HomeScreen(onLogout:()=>setState(()=>allowed=false)) : LoginScreen(onAllowed:()=>setState(()=>allowed=true)),
+    home: !allowed
+        ? LoginScreen(onAllowed: () => setState(() {
+            allowed = true;
+            showWelcome = true;
+          }))
+        : showWelcome
+            ? WelcomeScreen(onClose: () => setState(() => showWelcome = false))
+            : HomeScreen(onLogout: () => setState(() => allowed = false)),
   );
 }
