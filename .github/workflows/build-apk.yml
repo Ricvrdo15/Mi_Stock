@@ -1,0 +1,61 @@
+name: Generar APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Crear estructura Android
+        run: |
+          flutter --version
+          flutter create --platforms=android --org cl.mistock --project-name mi_stock "$RUNNER_TEMP/mi_stock"
+          rm -rf "$RUNNER_TEMP/mi_stock/lib" "$RUNNER_TEMP/mi_stock/test"
+          cp -r lib test assets "$RUNNER_TEMP/mi_stock/"
+          cp pubspec.yaml analysis_options.yaml README.md "$RUNNER_TEMP/mi_stock/"
+          cd "$RUNNER_TEMP/mi_stock"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          text = p.read_text().replace('android:label="mi_stock"', 'android:label="Mi Stock"').replace('<application', '<application android:allowBackup="false" android:fullBackupContent="false"', 1)
+          p.write_text(text)
+          PY
+
+      - name: Dependencias y pruebas
+        run: |
+          cd "$RUNNER_TEMP/mi_stock"
+          flutter pub get
+          dart run flutter_launcher_icons
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test
+
+      - name: Compilar APK
+        run: |
+          cd "$RUNNER_TEMP/mi_stock"
+          flutter build apk --release
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/Mi-Stock.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Mi-Stock-APK
+          path: Mi-Stock.apk
+          if-no-files-found: error
